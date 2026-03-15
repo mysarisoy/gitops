@@ -1,0 +1,54 @@
+# ArgoCD ApplicationSet for Nginx GitOps
+apiVersion: argoproj.io/v1alpha1
+kind: ApplicationSet
+metadata:
+  name: nginx-gitops
+  namespace: argocd
+spec:
+  generators:
+    - matrix:
+        generators:
+          - git:
+              repoURL: https://github.com/your-org/gitops.git
+              revision: HEAD
+              directories:
+                - path: k8s/overlays/*
+          - list:
+              elements:
+                - env: dev
+                  cluster: https://kubernetes.default.svc
+                - env: test
+                  cluster: https://kubernetes.default.svc
+                - env: prod
+                  cluster: https://kubernetes.default.svc
+  template:
+    metadata:
+      name: nginx-gitops-{{path.basename}}-{{env}}
+      namespace: argocd
+      labels:
+        app.kubernetes.io/name: nginx
+        environment: "{{env}}"
+    spec:
+      project: default
+      source:
+        repoURL: https://github.com/your-org/gitops.git
+        targetRevision: main
+        path: k8s/overlays/{{path.basename}}
+      destination:
+        server: "{{cluster}}"
+        namespace: nginx-gitops-{{env}}
+      syncPolicy:
+        automated:
+          prune: true
+          selfHeal: true
+          allowEmpty: false
+        syncOptions:
+          - CreateNamespace=true
+          - PrunePropagationPolicy=foreground
+          - PruneLast=true
+        retry:
+          limit: 5
+          backoff:
+            duration: 5s
+            factor: 2
+            maxDuration: 3m

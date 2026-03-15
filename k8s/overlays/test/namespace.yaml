@@ -1,0 +1,9 @@
+# Test Namespace
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: nginx-gitops-test
+  labels:
+    app.kubernetes.io/name: nginx
+    environment: test
+    tier: testing

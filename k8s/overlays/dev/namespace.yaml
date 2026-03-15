@@ -1,0 +1,9 @@
+# Dev Namespace
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: nginx-gitops-dev
+  labels:
+    app.kubernetes.io/name: nginx
+    environment: dev
+    tier: development
